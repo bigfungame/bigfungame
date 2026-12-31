@@ -88,7 +88,7 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 <svg width="0" height="0" style="position:absolute" id="defs" aria-hidden="true"></svg>
 <div id="app">
 <div id="top"><div id="st" role="status">連線中…</div><button id="snd" aria-pressed="true">音效 開</button></div>
-<div id="view"><div id="stage"></div><button id="fw" hidden>再看煙火</button><div id="toast" hidden></div>
+<div id="view"><div id="stage"></div><button id="fw">再看煙火</button><div id="toast" hidden></div>
 <div class="pop" id="inv" hidden><h2></h2><div class="row"><button class="go" id="yes">好啊</button><button id="no">等一下</button></div></div>
 <div class="pop" id="menu" hidden><h2></h2><div class="grid"></div><button class="x" style="width:100%">關上</button></div>
 <div class="pop" id="cook" hidden><h2></h2><div class="row"><button class="go" id="stir">翻炒</button><button class="x">不煮了</button></div></div>
@@ -289,7 +289,7 @@ function react(s){
  if(s.msg&&s.msg.id!==seen.msg){seen.msg=s.msg.id;bubble(s.ch,s.msg.s);beep(720,.08)}
  if(s.b!==seen.b){seen.b=s.b;V[s.ch].bounce=performance.now()+2500}
  if(s.give&&s.give.id!==seen.give){seen.give=s.give.id;if(!me.item&&!me.tb){pub({item:s.give.k});toast(`${NAME[s.ch]}給你${IT[s.give.k][0]}`);hearts(me.x,me.y-300,3)}}
- if(s.show!==seen.show){seen.show=s.show;if(s.show)play(now()+10000)}
+ if(s.show!==seen.show){seen.show=s.show;if(s.show&&!start&&!showing&&!(G&&G.step!=='view'))play(now()+10000)}
 }
 let pend=null;
 function status(){const t=now();$('#st').textContent=offline?'目前無法連線，只能一個人玩':!conn&&room_?'重新連線中…':!room_?'連線中…':mate?(t<T0?(synced?'2027 倒數 ':'倒數（手機時間）')+left(t):'2027 新年快樂'):me.ch?`等${NAME[me.ch==='m'?'w':'m']}進房間`:'選一個角色'}
@@ -427,7 +427,6 @@ function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.
 function open_(){if(showing)return;showing=true;size();ei=0;P_=[];lit=0;hidePops();$('#inv').hidden=true;$('#txt').blur();$('#show').classList.add('on');$('#show').setAttribute('aria-hidden','false');for(const q of['#bm','#bw'])$(q).style.transform='';$('#msg').textContent='';capI=-1}
 function close_(){hush();showing=false;start=0;$('#show').classList.remove('on');$('#show').setAttribute('aria-hidden','true');tones.forEach(o=>{try{o.stop()}catch(e){}});tones=[];last=performance.now()}
 let round='T',replay=false,pendG=false;
-const fin=q=>!!(q&&q.o&&q.f),bothDone=()=>!!(me.ch&&mate&&!start&&!showing&&!G&&!pendG&&(fin(me.gf)&&fin(mate.gf)&&me.gf.r===mate.gf.r||now()>T0+600000&&now()<T0+9e7&&(!me.gf||me.gf.f)&&(!mate.gf||mate.gf.f)));
 function play(at){if(showing)close_();giftEnd();replay=true;start=at}
 // ---------- 交換禮物 ----------
 let G=null,doneR='',got=null;
@@ -460,7 +459,7 @@ function giftDraw(){const s=G.step,k=me.ch,o=G.from;$('#gift').scrollTop=0;
   for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cf';e.style.background=['#ffd96b','#ef7d66','#8fbaa0','#8fd3ff','#ff9db0'][i%5];gp.append(e);const a=Math.random()*6.283,d=70+Math.random()*130;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(${a*200}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+130}px) rotate(${a*400}deg)`,opacity:0}],{duration:1700+Math.random()*700,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}
   [659,784,988,1319].forEach((f,i)=>beep(f,.35,.2+i*.1))}}
 function giftTick(t){if(me.seat&&me.ch==='w'&&mate?.seat===me.seat&&!busy){const k=me.seat[0]+(1-me.seat[1]);pub({seat:k,x:SEAT[k][0],y:SEAT[k][1]})}
- const q=mate?.gf,bd=!bothDone();if($('#fw').hidden!==bd)$('#fw').hidden=bd;
+ const q=mate?.gf;
  if(!G&&pendG&&mate&&!start&&!showing&&!busy)return giftBegin(round);
  if(!G){if(q&&!q.f&&q.r!==doneR&&me.ch&&!start&&!showing&&!busy)giftBegin(q.r);return}
  if(q&&!q.f&&q.r>G.r&&/intro|pick|wait/.test(G.step)){G.r=q.r;pub({gf:{...me.gf,r:q.r}})}
@@ -481,7 +480,7 @@ function track(e){if(src||!buf||!ac||!snd||ac.state!=='running'||e>DUR-500)retur
 function hush(){if(src){const o=src;src=null;o.onended=null;try{o.stop()}catch(e){}}}
 function load(){if(buf||load.on||!window.MUSIC||!ac)return;load.on=1;ac.decodeAudioData(Uint8Array.from(atob(window.MUSIC),c=>c.charCodeAt(0)).buffer,b=>{buf=b;window.MUSIC=null},()=>{load.on=0})}
 addEventListener('pointerup',audio,true)
-$('#fw').onclick=()=>{audio();if(!me.ch||busy)return;if(!bothDone())return;if(start)return;pub({show:me.show+1});play(now()+10000)};
+$('#fw').onclick=()=>{audio();if(!me.ch||busy)return;if(start)return;pub({show:me.show+1});play(now()+10000)};
 function midnight(){const t=now();if(skipT0)return;if(t>=T0-10000&&t<T0+DUR&&start!==T0){if(showing)close_();hush();giftEnd();if(me.gf)pub({gf:null});round='T'+T0;replay=false;start=T0}}
 function burst(x,y,co,s,kind){const n=kind==='h'?64:W<600?54:80,u=Math.min(W,H)/400;
  for(let i=0;i<n;i++){const a=i/n*6.283;let vx,vy;if(kind==='h'){vx=16*Math.sin(a)**3*7.5*u;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*7.5*u}else{const q=(i%3?1:.6)*(.9+Math.random()*.2)*120*s*u;vx=Math.cos(a)*q;vy=Math.sin(a)*q}P_.push({x,y,vx,vy,l:1.5+Math.random()*.7,a:0,co,z:kind?2.6:2})}boom(kind?.28:.14*s)}
