@@ -61,6 +61,7 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 #city{position:absolute;left:0;bottom:0;width:100%;height:46%}
 #pair{position:absolute;left:50%;bottom:0;width:min(88vw,56vh);transform:translateX(-50%);overflow:visible}
 .lean{transition:transform 3s ease-in-out;transform-box:view-box}
+#fw{position:absolute;right:10px;bottom:10px;z-index:1500;font-size:14px;background:#252a55;color:#ffd27a;border:2px solid #ffd27a}
 #cd{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;align-content:start;justify-items:center;padding-top:calc(48px + 9vh);background:#171a4040;color:#fff6e6;font-weight:900;text-align:center}
 #cd p{margin:0;font-size:clamp(24px,7vw,40px);line-height:1.3;text-shadow:0 3px 0 #252a55}
 #cd b{font-size:min(54vw,27vh);line-height:1;color:#ffd27a;-webkit-text-stroke:.07em #252a55;paint-order:stroke fill;font-variant-numeric:tabular-nums}
@@ -85,8 +86,8 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 #gate button{width:100%;height:56px;border-radius:18px;margin:12px 0;background:#ef7d66;color:#3a1510;font-size:18px}#gm{min-height:3em;font-weight:700;color:#ffd27a!important}</style></head><body>
 <svg width="0" height="0" style="position:absolute" id="defs" aria-hidden="true"></svg>
 <div id="app">
-<div id="top"><div id="st" role="status">連線中…</div><button id="fw" hidden>再看煙火</button><button id="snd" aria-pressed="true">音效 開</button></div>
-<div id="view"><div id="stage"></div><div id="toast" hidden></div>
+<div id="top"><div id="st" role="status">連線中…</div><button id="snd" aria-pressed="true">音效 開</button></div>
+<div id="view"><div id="stage"></div><button id="fw" hidden>再看煙火</button><div id="toast" hidden></div>
 <div class="pop" id="inv" hidden><h2></h2><div class="row"><button class="go" id="yes">好啊</button><button id="no">等一下</button></div></div>
 <div class="pop" id="menu" hidden><h2></h2><div class="grid"></div><button class="x" style="width:100%">關上</button></div>
 <div class="pop" id="cook" hidden><h2></h2><div class="row"><button class="go" id="stir">翻炒</button><button class="x">不煮了</button></div></div>
@@ -133,7 +134,7 @@ window.claude={use:async n=>n==='room'?api:null};
 try{$('#pw').value=sessionStorage.pw||''}catch(e){}
 $('#gf').onsubmit=async e=>{e.preventDefault();const w=$('#pw').value.normalize('NFKC').trim(),say=m=>$('#gm').textContent=m;if([...w].length<4)return say('密碼至少 4 個字');
  $('#gb').disabled=true;$('#pw').blur();say('正在開門…');
- try{const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(w),'PBKDF2',false,['deriveBits']),bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('nye-house-2027'),iterations:250000},base,512));
+ try{const te=new TextEncoder(),base=await crypto.subtle.importKey('raw',te.encode(w),'PBKDF2',false,['deriveBits']),bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode('nye-house-2027'+(/[?&]test/.test(location.search)?'-test':'')),iterations:250000},base,512));
   topic='nyehouse27/'+[...bits.slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('');key=await crypto.subtle.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt'])}
  catch(x){$('#gb').disabled=false;return say('這個瀏覽器不支援，請用 Chrome 或 Safari 打開網址')}
  cl.forEach(c=>c.end(true));let done=false;const slow=setTimeout(()=>{if(!done)say('還在連線，請確認網路，或換行動網路試試')},9000);
@@ -152,7 +153,7 @@ const POSE_DEFS="<defs>\n<linearGradient id=\"mh\" x1=\"0\" y1=\"0\" x2=\".3\" y
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=(v,d)=>Number.isFinite(v)?v:d;
 const uid=()=>Math.random().toString(36).slice(2,9);
-const T0=Date.parse('2027-01-01T00:00:00+08:00'),DUR=44000;
+let T0=Date.parse('2027-01-01T00:00:00+08:00');const DUR=44000,TEST=/[?&]test/.test(location.search);
 let off=0;const now=()=>Date.now()+off;
 // 網路時間：多次讀取網站伺服器的時間，取各次範圍的交集，誤差約零點幾秒
 let synced=false,syncing=false;
@@ -245,19 +246,19 @@ const SP={a:'M3 0H17',b:'M20 3V17',c:'M20 23V37',d:'M3 40H17',e:'M0 23V37',f:'M0
 let clkS='';
 const taipei=t=>new Date(t+288e5).toISOString().slice(11,19);
 const left=t=>{let s=Math.max(0,Math.ceil((T0-t)/1000));return[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
-function clock(){const t=now(),s=taipei(t);if(s===clkS)return;clkS=s;let x=268,h=r(244,58,272,70,'#181a33',14);
+function clock(){const t=now();if(TEST&&!start&&!G)T0=Math.ceil(t/300000)*300000;const s=taipei(t);if(s===clkS)return;clkS=s;let x=268,h=r(244,58,272,70,'#181a33',14);
  for(const ch of s){if(ch===':'){h+=c(x+3,84,3.5,'#ff8f70')+c(x+3,102,3.5,'#ff8f70');x+=17}else{for(const k in SP)h+=`<path transform="translate(${x} 73)" d="${SP[k]}" stroke="${SEG[ch].includes(k)?'#ff8f70':'#2a2c4a'}" stroke-width="5" stroke-linecap="round"/>`;x+=33}}
  $('#clk').innerHTML=h;
  $('#pick .cd').textContent=t<T0?'距離 2027 還有 '+left(t):'2027 新年快樂';
- $('#fw').hidden=t<T0+DUR;$('#net').textContent=synced?'網路時間 '+s:'手機時間 '+s+'（校正中）';const gt=$('#gt');if(gt)gt.textContent=$('#net').textContent;status()}
+ $('#net').textContent=(TEST?`測試模式，${taipei(T0).slice(0,5)} 開始倒數　`:'')+(synced?'網路時間 '+s:'手機時間 '+s+'（校正中）');const gt=$('#gt');if(gt)gt.textContent=$('#net').textContent;status()}
 
 // ---------- 狀態與連線 ----------
 let did;try{did=sessionStorage.did||(sessionStorage.did=uid())}catch(e){did=uid()}
-const me={did,ch:null,ct:0,x:380,y:760,f:1,pose:'idle',seat:null,item:null,inv:null,ans:null,wave:0,msg:null,b:0,tb:null,bt:null,ck:null,fr:0,give:null,show:0,lean:0,gf:null};
+const me={did,ch:null,ct:0,x:380,y:760,f:1,pose:'idle',seat:null,item:null,inv:null,ans:null,wave:0,msg:null,b:0,tb:null,bt:null,ck:null,fr:0,give:null,show:0,lean:0,gf:null,ck2:null};
 let room_=null,offline=false,conn=false,peer='',mate=null,recent={},seen=null,lastPub={};
 function pub(q){Object.assign(me,q);if(!room_||!me.ch)return;const d={};let n=0;for(const k in me)if(JSON.stringify(me[k])!==lastPub[k]){d[k]=me[k];lastPub[k]=JSON.stringify(me[k]);n++}if(n)room_.presence(d).catch(()=>{lastPub={}})}
 const clean=s=>({ch:s.ch,x:clamp(num(s.x,380),40,720),y:clamp(num(s.y,760),640,1140),f:s.f===-1?-1:1,pose:POSES.m[s.pose]&&s.pose!=='back'?s.pose:'idle',seat:typeof s.seat==='string'?s.seat:null,item:Object.hasOwn(IT,s.item)?s.item:null,
- inv:s.inv&&Object.hasOwn(DUO,s.inv.k)?s.inv:null,ans:s.ans||null,wave:num(s.wave,0),msg:s.msg&&typeof s.msg.s==='string'?{id:s.msg.id,s:s.msg.s.slice(0,40)}:null,b:num(s.b,0),tb:s.tb&&Object.hasOwn(IT,s.tb.k)?s.tb:null,bt:s.bt||null,ck:s.ck||null,fr:s.fr?1:0,give:s.give&&Object.hasOwn(IT,s.give.k)?s.give:null,gf:s.gf&&typeof s.gf.r==='string'?{r:s.gf.r,k:Object.hasOwn(GF,s.gf.k)?s.gf.k:null,o:!!s.gf.o,f:!!s.gf.f}:null,show:num(s.show,0),lean:clamp(num(s.lean,0),-15,15)});
+ inv:s.inv&&Object.hasOwn(DUO,s.inv.k)?s.inv:null,ans:s.ans||null,wave:num(s.wave,0),msg:s.msg&&typeof s.msg.s==='string'?{id:s.msg.id,s:s.msg.s.slice(0,40)}:null,b:num(s.b,0),tb:s.tb&&Object.hasOwn(IT,s.tb.k)?s.tb:null,bt:s.bt||null,ck:s.ck||null,fr:s.fr?1:0,give:s.give&&Object.hasOwn(IT,s.give.k)?s.give:null,gf:s.gf&&typeof s.gf.r==='string'?{r:s.gf.r,k:Object.hasOwn(GF,s.gf.k)?s.gf.k:null,o:!!s.gf.o,f:!!s.gf.f}:null,ck2:s.ck2&&Number.isFinite(s.ck2.t)?{t:s.ck2.t,s:!!s.ck2.s}:null,show:num(s.show,0),lean:clamp(num(s.lean,0),-15,15)});
 function peersChanged(list){
  const act=list.filter(q=>!q.sameTab&&q.kind==='viewer'&&(q.presence.ch==='m'||q.presence.ch==='w')&&q.presence.did!==did);
  const mine=list.find(q=>q.sameTab);if(mine)peer=mine.peer;
@@ -266,13 +267,15 @@ function peersChanged(list){
  if(me.ch&&on[me.ch]){const a=num(on[me.ch].presence.ct,0);if(a<me.ct||(a===me.ct&&on[me.ch].peer<peer)){leave('這個角色剛剛被對方選走了，換另一個吧')}}
  const oc=me.ch?(me.ch==='m'?'w':'m'):null,q=oc&&on[oc];
  if(!q){if(mate){toast(NAME[mate.ch]+'離開房間了');mate=null;seen=null;$('#inv').hidden=true;pend=null}}
- else{const s=clean(q.presence);if(!mate){toast(NAME[s.ch]+'進房間了');seen={inv:null,ans:s.ans?.id,wave:s.wave,msg:s.msg?.id,b:s.b,give:s.give?.id,show:s.show}}
+ else{const s=clean(q.presence);if(!mate){toast(NAME[s.ch]+'進房間了');seen={inv:null,ans:s.ans?.id,wave:s.wave,msg:s.msg?.id,b:s.b,give:s.give?.id,show:s.show,ck:s.ck2?.t}}
   const v=mate;mate=s;mate.rx=v?v.rx:s.x;mate.ry=v?v.ry:s.y;react(s)}
  for(const k of['m','w'])if(k!==me.ch)ghost[k]=on[k]?clean(on[k].presence):null;
  cards();status()}
 const ghost={};
 const taken=k=>{const q=recent[k];return q&&q.did!==did&&(q.on||Date.now()-q.t<30000)};
+setInterval(()=>{if(me.ch)pub({ck2:{t:Math.round(now()),s:synced}})},4000);
 function react(s){
+ if(s.ck2&&s.ck2.t!==seen.ck){seen.ck=s.ck2.t;if(!synced&&!start&&!showing&&!G&&(s.ck2.s||me.ch==='w'))off=s.ck2.t+120-Date.now()}
  if(s.inv&&s.inv.id!==seen.inv){seen.inv=s.inv.id;pend=s.inv;$('#inv h2').textContent=`${NAME[s.ch]}想跟你${DUO[s.inv.k][0]}`;hidePops();$('#inv').hidden=false;beep(660,.12);beep(880,.15,.12)}
  if(!s.inv&&pend){pend=null;$('#inv').hidden=true}
  if(s.ans&&s.ans.id!==seen.ans){seen.ans=s.ans.id;if(me.inv&&s.ans.id===me.inv.id){const k=me.inv.k;pub({inv:null});s.ans.ok?duo(k,s.ans,true):toast(NAME[s.ch]+'說等一下喔')}}
@@ -360,7 +363,7 @@ function ctx(f){if(!me.ch)return;const a=[];if(me.item){a.push([IT[me.item][2]+'
  if(me.inv)a.push(['取消邀請',()=>pub({inv:null})]);if(me.seat)a.push(['站起來',()=>{if(!busy)stand()}]);
  const k=a.map(q=>q[0]).join()+!!busy;if(k===ck_&&!f)return;ck_=k;const e=$('#ctx');e.textContent='';if(busy||!a.length){const q=document.createElement('p');q.textContent=busy?'…':'點地板走路，點家具互動';e.append(q);return}
  for(const[n,fn]of a){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!busy)fn()};e.append(b)}}
-$('#view').addEventListener('click',e=>{if(!me.ch||busy||e.target.closest('.pop'))return;const h=e.target.closest('.hit');if(h)return useF[h.dataset.f]();
+$('#view').addEventListener('click',e=>{if(!me.ch||busy||e.target.closest('.pop,#fw'))return;const h=e.target.closest('.hit');if(h)return useF[h.dataset.f]();
  const q=$('#stage').getBoundingClientRect(),z=q.width/760,x=(e.clientX-q.left)/z,y=(e.clientY-q.top)/z;if(y>600)go(x,y)});
 $$('.pop .x').forEach(b=>b.onclick=hidePops);
 
@@ -411,13 +414,14 @@ EV.push([3600,'2027'],[15500,'h'],[24000,'2027'],[33500,'h'],[33700,'2027']);EV.
 function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}addEventListener('resize',()=>showing&&size());
 function open_(){if(showing)return;showing=true;size();ei=0;P_=[];lit=0;hidePops();$('#inv').hidden=true;$('#txt').blur();$('#show').classList.add('on');$('#show').setAttribute('aria-hidden','false');for(const q of['#bm','#bw'])$(q).style.transform='';$('#msg').textContent='';capI=-1}
 function close_(){hush();showing=false;start=0;$('#show').classList.remove('on');$('#show').setAttribute('aria-hidden','true');tones.forEach(o=>{try{o.stop()}catch(e){}});tones=[];last=performance.now()}
-let round='T';
-function play(at){if(showing)close_();giftEnd();pub({gf:null});round='p'+(me.show+(mate?.show||0));start=at}
+let round='T',replay=false,pendG=false;
+const fin=q=>!!(q&&q.o&&q.f),bothDone=()=>!!(me.ch&&mate&&!start&&!showing&&!G&&fin(me.gf)&&fin(mate.gf)&&me.gf.r===mate.gf.r);
+function play(at){if(showing)close_();giftEnd();replay=true;start=at}
 // ---------- 交換禮物 ----------
 let G=null,doneR='',got=null;
 const you=()=>NAME[me.ch==='m'?'w':'m'],gp=$('#gp');
-function giftStart(){if(!me.ch)return;if(!mate)return toast('等對方進房間後，再放一次煙火就能交換禮物');giftBegin(round)}
-function giftBegin(r){if(G)return;hidePops();const ks=Object.keys(GF);for(let i=ks.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ks[i],ks[j]]=[ks[j],ks[i]]}
+function giftStart(){if(!me.ch)return;if(replay){replay=false;return toast('2027 也要一直在一起')}if(!mate){pendG=true;return toast('等'+you()+'進房間，就能交換禮物')}giftBegin(round)}
+function giftBegin(r){if(G)return;pendG=false;hidePops();const ks=Object.keys(GF);for(let i=ks.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ks[i],ks[j]]=[ks[j],ks[i]]}
  G={r,opts:ks.slice(0,5),sel:null,step:'intro',from:me.ch==='m'?'w':'m'};pub({gf:{r,k:null}});$('#gift').hidden=false;giftDraw();[523,659,784,1047].forEach((f,i)=>beep(f,.25,i*.12))}
 function giftEnd(){if(!G)return;$('#gift').hidden=true;G=null}
 function giftQuit(){doneR=G.r;pub({gf:{...me.gf,f:1}});giftEnd()}
@@ -443,7 +447,8 @@ function giftDraw(){const s=G.step,k=me.ch,o=G.from;$('#gift').scrollTop=0;
   ani('.gb',[{transform:'none',opacity:1},{transform:'translateY(30px) scale(.8)',opacity:0}],{duration:700,delay:500});
   for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cf';e.style.background=['#ffd96b','#ef7d66','#8fbaa0','#8fd3ff','#ff9db0'][i%5];gp.append(e);const a=Math.random()*6.283,d=70+Math.random()*130;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(${a*200}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+130}px) rotate(${a*400}deg)`,opacity:0}],{duration:1700+Math.random()*700,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}
   [659,784,988,1319].forEach((f,i)=>beep(f,.35,.2+i*.1))}}
-function giftTick(t){const q=mate?.gf;
+function giftTick(t){const q=mate?.gf,bd=!bothDone();if($('#fw').hidden!==bd)$('#fw').hidden=bd;
+ if(!G&&pendG&&mate&&!start&&!showing&&!busy)return giftBegin(round);
  if(!G){if(q&&!q.f&&q.r!==doneR&&me.ch&&!start&&!showing&&!busy)giftBegin(q.r);return}
  if(q&&!q.f&&q.r>G.r&&/intro|pick|wait/.test(G.step)){G.r=q.r;pub({gf:{...me.gf,r:q.r}})}
  const same=q&&q.r===G.r,y=you(),e=gp.querySelector('.st');let m=null;
@@ -463,8 +468,8 @@ function track(e){if(src||!buf||!ac||!snd||ac.state!=='running'||e>DUR-500)retur
 function hush(){if(src){const o=src;src=null;o.onended=null;try{o.stop()}catch(e){}}}
 function load(){if(buf||load.on||!window.MUSIC||!ac)return;load.on=1;ac.decodeAudioData(Uint8Array.from(atob(window.MUSIC),c=>c.charCodeAt(0)).buffer,b=>{buf=b;window.MUSIC=null},()=>{load.on=0})}
 addEventListener('pointerup',audio,true)
-$('#fw').onclick=()=>{audio();if(!me.ch||busy)return;if(mate?.gf&&!mate.gf.f)return toast('等'+NAME[mate.ch]+'拆完禮物再放煙火');if(start)return;pub({show:me.show+1});play(now()+10000)};
-function midnight(){const t=now();if(skipT0)return;if(t>=T0-10000&&t<T0+DUR&&start!==T0){if(showing)close_();hush();giftEnd();if(me.gf)pub({gf:null});round='T';start=T0}}
+$('#fw').onclick=()=>{audio();if(!me.ch||busy)return;if(!bothDone())return;if(start)return;pub({show:me.show+1});play(now()+10000)};
+function midnight(){const t=now();if(skipT0)return;if(t>=T0-10000&&t<T0+DUR&&start!==T0){if(showing)close_();hush();giftEnd();if(me.gf)pub({gf:null});round='T'+T0;replay=false;start=T0}}
 function burst(x,y,co,s,kind){const n=kind==='h'?64:W<600?54:80,u=Math.min(W,H)/400;
  for(let i=0;i<n;i++){const a=i/n*6.283;let vx,vy;if(kind==='h'){vx=16*Math.sin(a)**3*7.5*u;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*7.5*u}else{const q=(i%3?1:.6)*(.9+Math.random()*.2)*120*s*u;vx=Math.cos(a)*q;vy=Math.sin(a)*q}P_.push({x,y,vx,vy,l:1.5+Math.random()*.7,a:0,co,z:kind?2.6:2})}boom(kind?.28:.14*s)}
 function digits(){const q=document.createElement('canvas'),fs=Math.min(W*.36,H*.26);q.width=W;q.height=Math.ceil(fs*1.3);const z=q.getContext('2d',{willReadFrequently:true});z.font=`900 ${fs}px "Noto Sans TC",sans-serif`;z.textAlign='center';z.textBaseline='middle';z.fillText('2027',W/2,q.height/2);
