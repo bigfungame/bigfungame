@@ -68,6 +68,17 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 #msg.last{font-size:clamp(32px,min(9.4vw,7vh),62px);color:#ffc2cc}
 #msg span{opacity:0;transition:opacity .45s}#msg span.on{opacity:1}#msg b{display:inline-block;white-space:pre}
 #skip{position:absolute;right:12px;top:12px;min-height:44px;background:#ffffff26;color:#fff;z-index:2}
+#gift{position:fixed;inset:0;z-index:95;background:#171a40b8;display:grid;place-items:center;padding:14px;overflow:auto}
+#gp{width:100%;max-width:430px;background:#fff6e6;color:#4a3432;border-radius:28px;padding:20px 16px 16px;text-align:center;position:relative;box-shadow:0 8px 0 #171a4066}
+#gp h2{margin:0 0 4px;font-size:25px;font-weight:900;line-height:1.3}#gp p{margin:0 0 12px}#gp svg{overflow:visible}
+#gp .big{width:min(210px,30vh);height:auto;display:block;margin:26px auto 16px}
+#gp button{width:100%}#gp .go{background:#ef7d66;color:#3a1510;min-height:52px;font-size:17px}#gp .sub{background:none;font-size:14px;margin-top:4px;text-decoration:underline}
+#gp .op{display:flex;align-items:center;gap:12px;text-align:left;background:#f6e4c8;border:3px solid transparent;margin-bottom:8px;padding:7px 12px;border-radius:18px;font-size:14px;line-height:1.4;font-weight:500}
+#gp .op svg{flex:none;width:56px;height:54px}#gp .op b{display:block;font-size:16.5px}#gp .op[aria-pressed=true]{background:#ffd9d2;border-color:#ef7d66}
+#gp .box{background:none;height:auto;padding:0;animation:wig 1.3s infinite}
+@keyframes wig{0%,55%,100%{transform:rotate(0)}62%,78%{transform:rotate(-5deg)}70%,86%{transform:rotate(5deg)}}
+#gp .mean{font-size:18px;font-weight:700;line-height:1.6;background:#ffe3dc;border-radius:18px;padding:12px 14px;text-wrap:balance}
+#gp .st{font-size:14px}.cf{position:absolute;left:50%;top:38%;width:11px;height:15px;border-radius:3px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fx{animation-duration:.01s}}
 #gate{position:fixed;inset:0;z-index:200;background:#252a55;display:grid;place-items:center;padding:24px;overflow:auto}
 #gate form{width:100%;max-width:360px;text-align:center}#gate h1{font-weight:900;font-size:clamp(32px,9vw,50px);line-height:1.15;margin:0 0 8px}#gate p{margin:0 0 18px;color:#d6d8f2}
@@ -85,6 +96,7 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 <div id="bar"><div id="ctx"></div><div id="duo"><button data-k="kiss">親親</button><button data-k="hug">抱抱</button><button data-k="pat">摸摸</button><button data-k="hand">牽手</button><button class="s" id="wv">揮手</button><button class="s" id="sy">說話</button></div></div>
 </div>
 <div id="pick"><h1>我們的跨年小屋</h1><p class="cd"></p><div id="cards"><button data-c="m"></button><button data-c="w"></button></div><p id="pst">正在開門…</p></div>
+<div id="gift" role="dialog" aria-modal="true" aria-label="交換禮物" hidden><div id="gp"></div></div>
 <div id="cd" role="timer" aria-live="assertive" hidden><b></b></div>
 <div id="gate"><form id="gf"><h1>我們的跨年小屋</h1><p>輸入房間密碼，兩個人要一模一樣</p><input id="pw" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="60" placeholder="房間密碼" aria-label="房間密碼"><button id="gb">進房間</button><p id="gm" role="status"></p></form></div>
 <div id="show" aria-hidden="true"><div id="stars"></div><svg id="city" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"></svg><canvas id="cv"></canvas><svg id="pair" viewBox="0 0 620 470"></svg><div id="msg"></div><button id="skip">回到房間</button></div>
@@ -167,6 +179,24 @@ const IT={
  pot:['暖呼呼火鍋',p('M-46 -36H46Q44 0 0 0Q-44 0 -46 -36Z','#c5503f')+c(0,-37,46,'#ffcf8a',13,4)+c(-18,-40,10,'#fff',6,3)+c(12,-41,12,'#7dbb6b',6,3)+c(30,-36,7,'#ef7d66',5,3),'吃'],
  pasta:['番茄義大利麵',plate+p('M-30 -14Q-28 -42 0 -42Q28 -42 30 -14Z','#ffdc85')+p('M-18 -20Q-6 -36 8 -20M-6 -16Q8 -34 20 -18','none',3,'#d9a13c')+p('M-15 -36Q0 -54 16 -36Q0 -26 -15 -36Z','#d9402f')+c(2,-46,5,'#5fae5b',4,2),'吃'],
  steak:['愛心牛排',plate+`<g transform="translate(-4 -28) scale(1.45 .95)">${p('M0 14C-30 -6 -16 -28 0 -14C16 -28 30 -6 0 14Z','#a0523a',3)}</g>`+p('M-18 -36L-10 -26M0 -36L6 -24','none',3,'#5f2c1f')+c(34,-20,8,'#7dbb6b',7,3),'吃']};
+// ---------- 十個禮物：[名稱, 代表的意義, 圖] ----------
+const heart=(x,y,z,f='#ef5a6f')=>`<g transform="translate(${x} ${y}) scale(${z})">${p('M0 14C-30 -6 -16 -28 0 -14C16 -28 30 -6 0 14Z',f,3/z)}</g>`;
+const star=(x,y,z,f)=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0 -10L3 -3L10 -3L4.500 2L6.500 9L0 5L-6.500 9L-4.500 2L-10 -3L-3 -3Z" fill="${f}" stroke="${O}" stroke-width="1.800" stroke-linejoin="round"/>`;
+const GF={
+ scarf:['暖暖圍巾','想把你圈在我身邊，天冷的時候有我替你保暖',p('M8 -52L30 -4L10 2L-6 -48Z','#d9564a')+p('M-10 -52L-26 0L-46 -8L-26 -56Z','#ef7d66')+p('M-42 -70Q0 -96 42 -70Q46 -46 0 -42Q-46 -46 -42 -70Z','#ef7d66')+p('M-26 -78L-22 -46M0 -84V-43M26 -78L22 -46M-36 -28L-18 -22M10 -30L18 -33','none',5,'#fff1d6')],
+ lamp:['月亮小夜燈','再暗的晚上，我都會為你留一盞燈',c(0,-52,48,'#ffe9a855')+p('M12 -92A40 40 0 1 0 38 -38A32 32 0 0 1 12 -92Z','#ffd96b')+star(24,-66,1,'#fff6d8')+p('M-26 -10H26L32 2H-32Z','#a9683f')],
+ letter:['手寫情書','平常說不出口的話，都偷偷寫在這裡了',r(-32,-92,64,60,'#fff',4)+p('M-20 -78H20M-20 -66H12','none',3,'#b9a08c')+p('M-46 -56L0 -26L46 -56V0H-46Z','#ffc9cf')+p('M-46 0L-8 -31M46 0L8 -31','none',4)+heart(0,-24,.62)],
+ stars:['星空許願罐','每一顆星星，都是我想你的一個瞬間',r(-22,-96,44,14,'#a9683f',5)+p('M-20 -82H20Q38 -76 38 -56V-14Q38 0 24 0H-24Q-38 0 -38 -14V-56Q-38 -76 -20 -82Z','#4d5aa8')+star(-16,-18,1.1,'#ffd96b')+star(14,-14,1,'#ff9db0')+star(0,-38,1.2,'#9fe0ff')+star(-20,-52,.8,'#ffe9a8')+star(20,-58,.9,'#ffd96b')+p('M-28 -58V-34','none',4,'#ffffff88')],
+ mugs:['情侶對杯','往後的每個早晨，都想跟你一起喝第一杯',p('M-8 -40Q10 -44 8 -28Q6 -16 -10 -18','none',6)+p('M8 -34Q-8 -40 -4 -24Q0 -14 12 -16','none',6)+p('M-50 -50H-8V-8Q-8 0 -16 0H-42Q-50 0 -50 -8Z','#8fbaa0')+p('M10 -50H50V-8Q50 0 42 0H18Q10 0 10 -8Z','#ffb3bd')+heart(-29,-24,.55,'#fff')+heart(30,-24,.55,'#fff')+p('M-34 -62q-7 -8 0 -15t0 -14M34 -62q-7 -8 0 -15t0 -14','none',4,'#c9b49c')],
+ camera:['拍立得相機','2027 年的每個笑容，我都想替你收好',r(-24,-34,48,36,'#fff',4)+r(-17,-28,34,22,'#9fd8ff',2,O,3)+p('M-46 -74Q-46 -86 -34 -86H34Q46 -86 46 -74L50 -26H-50Z','#fff1d6')+p('M-48 -42H48','none',6,'#ef7d66')+c(0,-58,20,'#4a4d6b',20,4)+c(0,-58,10,'#8fd3ff',10,3)+c(-4,-62,3,'#fff')+r(24,-80,14,10,'#ffd96b',3,O,3)+c(-32,-74,5,'#ef5a6f',5,3)],
+ music:['旋轉音樂盒','一打開就會想起今晚，我們一起跨年的旋律',p('M-42 -44L-34 -92H34L42 -44Z','#ffc9cf')+p('M0 -44V-60','none',4)+heart(0,-66,.8)+p('M-44 -44H44V-2H-44Z','#b06fa0')+p('M-44 -30H44','none',4,'#ffd96b')+p('M44 -18H54V-28','none',5)+p('M-10 -8V-20L8 -24V-12','none',3,'#fff')+c(-13,-8,4,'#fff',3)+c(5,-12,4,'#fff',3)],
+ plant:['幸福小盆栽','我們的感情慢慢澆水，一年比一年茂盛',p('M0 -34V-62','none',5,'#4f8a63')+p('M0 -52Q-40 -48 -42 -80Q-8 -84 0 -52Z','#7dbb6b')+p('M0 -56Q36 -54 40 -90Q4 -92 0 -56Z','#5f9f77')+p('M-30 -36H30L22 0H-22Z','#ef9a70')+p('M-34 -42H34V-30H-34Z','#f5b48c')+heart(0,-14,.5,'#fff1d6')],
+ key:['家的鑰匙','有你的地方，就是我想回去的家',c(-8,-74,20,'none',20,6)+p('M-14 -54V-6H-2V-14H8V-24H-2V-54Z','#ffd96b')+c(-8,-58,13,'#ffd96b',13,4)+c(-8,-60,4,'#fff6e6',4,3)+p('M12 -56L34 -74L54 -56V-26H12Z','#ef7d66')+heart(33,-42,.6,'#fff')],
+ bear:['抱抱熊','我不在你身邊的時候，先讓它替我抱抱你',c(-24,-84,12,'#c98d5e',12,4)+c(24,-84,12,'#c98d5e',12,4)+c(0,-22,30,'#c98d5e',24,4)+c(0,-64,34,'#d9a06f',29,4)+c(0,-54,14,'#fbe3c4',10,3)+c(-13,-69,3.5,O)+c(13,-69,3.5,O)+c(0,-58,4,O,3)+p('M-5 -51Q0 -47 5 -51','none',3)+heart(0,-20,.95)+c(-24,-20,9,'#d9a06f',9,4)+c(24,-20,9,'#d9a06f',9,4)+c(-18,-2,11,'#d9a06f',8,4)+c(18,-2,11,'#d9a06f',8,4)]};
+const gsvg=k=>`<svg viewBox="-58 -102 116 108" aria-hidden="true">${GF[k][2]}</svg>`;
+const BX={m:['#7aa98f','#94c0a7','#fff1d6'],w:['#ef7d66','#f79a86','#ffd96b']};
+const bxB=k=>p('M-46 -52H46V0H-46Z',BX[k][0])+p('M-8 -52H8V0H-8Z',BX[k][2]);
+const bxL=k=>p('M-6 -72Q-40 -98 -36 -74Q-32 -64 -2 -70ZM6 -72Q40 -98 36 -74Q32 -64 2 -70Z',BX[k][2])+p('M-52 -70H52V-50H-52Z',BX[k][1])+p('M-9 -70H9V-50H-9Z',BX[k][2])+c(0,-72,7,BX[k][2],6,4);
 const icon=k=>`<svg viewBox="-50 -84 100 92" aria-hidden="true">${IT[k][1]}</svg>`;
 
 // ---------- 房間 ----------
@@ -218,11 +248,11 @@ function clock(){const t=now(),s=taipei(t);if(s===clkS)return;clkS=s;let x=268,h
 
 // ---------- 狀態與連線 ----------
 let did;try{did=sessionStorage.did||(sessionStorage.did=uid())}catch(e){did=uid()}
-const me={did,ch:null,ct:0,x:380,y:760,f:1,pose:'idle',seat:null,item:null,inv:null,ans:null,wave:0,msg:null,b:0,tb:null,bt:null,ck:null,fr:0,give:null,show:0,lean:0};
+const me={did,ch:null,ct:0,x:380,y:760,f:1,pose:'idle',seat:null,item:null,inv:null,ans:null,wave:0,msg:null,b:0,tb:null,bt:null,ck:null,fr:0,give:null,show:0,lean:0,gf:null};
 let room_=null,offline=false,conn=false,peer='',mate=null,recent={},seen=null,lastPub={};
 function pub(q){Object.assign(me,q);if(!room_||!me.ch)return;const d={};let n=0;for(const k in me)if(JSON.stringify(me[k])!==lastPub[k]){d[k]=me[k];lastPub[k]=JSON.stringify(me[k]);n++}if(n)room_.presence(d).catch(()=>{lastPub={}})}
 const clean=s=>({ch:s.ch,x:clamp(num(s.x,380),40,720),y:clamp(num(s.y,760),640,1140),f:s.f===-1?-1:1,pose:POSES.m[s.pose]&&s.pose!=='back'?s.pose:'idle',seat:typeof s.seat==='string'?s.seat:null,item:Object.hasOwn(IT,s.item)?s.item:null,
- inv:s.inv&&Object.hasOwn(DUO,s.inv.k)?s.inv:null,ans:s.ans||null,wave:num(s.wave,0),msg:s.msg&&typeof s.msg.s==='string'?{id:s.msg.id,s:s.msg.s.slice(0,40)}:null,b:num(s.b,0),tb:s.tb&&Object.hasOwn(IT,s.tb.k)?s.tb:null,bt:s.bt||null,ck:s.ck||null,fr:s.fr?1:0,give:s.give&&Object.hasOwn(IT,s.give.k)?s.give:null,show:num(s.show,0),lean:clamp(num(s.lean,0),-15,15)});
+ inv:s.inv&&Object.hasOwn(DUO,s.inv.k)?s.inv:null,ans:s.ans||null,wave:num(s.wave,0),msg:s.msg&&typeof s.msg.s==='string'?{id:s.msg.id,s:s.msg.s.slice(0,40)}:null,b:num(s.b,0),tb:s.tb&&Object.hasOwn(IT,s.tb.k)?s.tb:null,bt:s.bt||null,ck:s.ck||null,fr:s.fr?1:0,give:s.give&&Object.hasOwn(IT,s.give.k)?s.give:null,gf:s.gf&&typeof s.gf.r==='string'?{r:s.gf.r,k:Object.hasOwn(GF,s.gf.k)?s.gf.k:null,o:!!s.gf.o,f:!!s.gf.f}:null,show:num(s.show,0),lean:clamp(num(s.lean,0),-15,15)});
 function peersChanged(list){
  const act=list.filter(q=>!q.sameTab&&q.kind==='viewer'&&(q.presence.ch==='m'||q.presence.ch==='w')&&q.presence.did!==did);
  const mine=list.find(q=>q.sameTab);if(mine)peer=mine.peer;
@@ -253,7 +283,7 @@ function cards(){for(const b of $$('#cards button')){const k=b.dataset.c,q=taken
  $('#pst').textContent=offline?'目前無法連線，可以先進去逛逛':!room_?'正在開門…':taken('m')&&taken('w')?'兩個人都到齊了，這間小屋客滿囉':'點一個角色進房間'}
 for(const b of $$('#cards button')){b.innerHTML=`<svg viewBox="30 50 340 580" aria-hidden="true">${POSES[b.dataset.c][b.dataset.c==='w'?'wave':'idle']}</svg><span></span>`;b.onclick=()=>{audio();enter(b.dataset.c)}}
 function enter(k,s){if(taken(k))return;me.ch=k;lastPub={};pub({ct:Date.now(),x:s?.x??(k==='m'?250:510),y:s?.y??780,pose:'idle',seat:null});$('#pick').hidden=true;if(room_)peersChanged(room_.peers());status();ctx(true)}
-function leave(m){me.ch=null;busy=null;walk=null;mate=null;seen=null;if(room_)room_.presence({ch:null}).catch(()=>{});$('#pick').hidden=false;cards();toast(m);$('#pst').textContent=m}
+function leave(m){me.ch=null;giftEnd();busy=null;walk=null;mate=null;seen=null;if(room_)room_.presence({ch:null}).catch(()=>{});$('#pick').hidden=false;cards();toast(m);$('#pst').textContent=m}
 setInterval(()=>{if(!me.ch)cards()},1000);
 (async()=>{await window.roomGate;const slow=setTimeout(()=>{if(!room_){offline=true;cards();status()}},12000);
  let q=null;try{q=await window.claude?.use('room')}catch(e){}
@@ -321,6 +351,7 @@ function give(){if(!mate)return;if(mate.item||mate.tb)return toast(NAME[mate.ch]
 let ck_='';
 function ctx(f){if(!me.ch)return;const a=[];if(me.item){a.push([IT[me.item][2]+'一口',nibble]);if(mate)a.push(['給'+NAME[mate.ch],give])}
  if(me.seat?.[0]==='s')a.push(['彈彈跳跳',hop]);if(me.seat?.[0]==='t'&&dishes().length)a.push([mate?.seat?.[0]==='t'?'一起享用':'開動',eat]);
+ if(got&&!me.seat&&!me.item)a.push(['看我的禮物',()=>{if(!G)giftView()}]);
  if(me.inv)a.push(['取消邀請',()=>pub({inv:null})]);if(me.seat)a.push(['站起來',()=>{if(!busy)stand()}]);
  const k=a.map(q=>q[0]).join()+!!busy;if(k===ck_&&!f)return;ck_=k;const e=$('#ctx');e.textContent='';if(busy||!a.length){const q=document.createElement('p');q.textContent=busy?'…':'點地板走路，點家具互動';e.append(q);return}
  for(const[n,fn]of a){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!busy)fn()};e.append(b)}}
@@ -346,7 +377,7 @@ $('#say').onsubmit=e=>{e.preventDefault();const s=$('#txt').value.trim();$('#txt
 function fit(){const v=$('#view'),w=v.clientWidth,h=v.clientHeight,z=Math.min(w/760,h/1160);$('#stage').style.transform=`translate(${(w-760*z)/2}px,${h-1160*z}px) scale(${z})`}
 new ResizeObserver(fit).observe($('#view'));fit();
 let last=performance.now(),dk='',fk='',wt=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;clock();midnight();phase();
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;clock();midnight();phase();giftTick(t);
  if(showing){fire(t);return}
  let mv=false;if(walk&&me.ch){const dx=walk.x-me.x,dy=walk.y-me.y,d=Math.hypot(dx,dy),s=330*dt;if(d<=s){const f=walk.fn;pub({x:walk.x,y:walk.y});walk=null;f?.()}else{mv=true;pub({x:Math.round((me.x+dx/d*s)*10)/10,y:Math.round((me.y+dy/d*s)*10)/10,f:Math.abs(dx)>6?(dx<0?-1:1):me.f})}}
  for(const k of['m','w']){if(k===me.ch){draw(k,me,me.x,me.y,mv,t);continue}
@@ -375,7 +406,48 @@ EV.push([3600,'2027'],[15500,'h'],[24000,'2027'],[33500,'h'],[33700,'2027']);EV.
 function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D}addEventListener('resize',()=>showing&&size());
 function open_(){if(showing)return;showing=true;size();ei=0;P_=[];lit=0;hidePops();$('#inv').hidden=true;$('#txt').blur();$('#show').classList.add('on');$('#show').setAttribute('aria-hidden','false');for(const q of['#bm','#bw'])$(q).style.transform='';$('#msg').textContent='';capI=-1}
 function close_(){hush();showing=false;start=0;$('#show').classList.remove('on');$('#show').setAttribute('aria-hidden','true');tones.forEach(o=>{try{o.stop()}catch(e){}});tones=[];last=performance.now()}
-function play(at){if(showing)close_();start=at}
+let round='T';
+function play(at){if(showing)close_();giftEnd();pub({gf:null});round='p'+(me.show+(mate?.show||0));start=at}
+// ---------- 交換禮物 ----------
+let G=null,doneR='',got=null;
+const you=()=>NAME[me.ch==='m'?'w':'m'],gp=$('#gp');
+function giftStart(){if(!me.ch)return;if(!mate)return toast('等對方進房間後，再放一次煙火就能交換禮物');giftBegin(round)}
+function giftBegin(r){if(G)return;hidePops();const ks=Object.keys(GF);for(let i=ks.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ks[i],ks[j]]=[ks[j],ks[i]]}
+ G={r,opts:ks.slice(0,5),sel:null,step:'intro',from:me.ch==='m'?'w':'m'};pub({gf:{r,k:null}});$('#gift').hidden=false;giftDraw();[523,659,784,1047].forEach((f,i)=>beep(f,.25,i*.12))}
+function giftEnd(){if(!G)return;$('#gift').hidden=true;G=null}
+function giftQuit(){doneR=G.r;pub({gf:{...me.gf,f:1}});giftEnd()}
+const boxSvg=(k,o='')=>`<svg class="big" viewBox="-62 -112 124 118" aria-hidden="true"><g class="gi">${o}</g><g class="gb">${bxB(k)}</g><g class="gl">${bxL(k)}</g></svg>`;
+const btn=(q,fn)=>{const b=gp.querySelector(q);if(b)b.onclick=fn};
+const ani=(q,k,o)=>gp.querySelector(q)?.animate(k,{fill:'both',easing:'ease-in-out',...o});
+function giftDraw(){const s=G.step,k=me.ch,o=G.from;$('#gift').scrollTop=0;
+ if(s==='intro'){gp.innerHTML=`<h2>交換禮物時間到了！</h2><p>挑一份心意，包起來送給${you()}</p>${boxSvg(k)}<button class="go">來挑禮物</button>`;btn('.go',()=>{G.step='pick';giftDraw()})}
+ if(s==='pick'){gp.innerHTML=`<h2>選一個送給${you()}</h2><p class="st"></p>${G.opts.map(g=>`<button class="op" data-g="${g}" aria-pressed="false">${gsvg(g)}<span><b>${GF[g][0]}</b>${GF[g][1]}</span></button>`).join('')}<button class="go" disabled>包進禮物盒</button>`;
+  gp.querySelectorAll('.op').forEach(b=>b.onclick=()=>{G.sel=b.dataset.g;beep(660,.08);gp.querySelectorAll('.op').forEach(q=>q.setAttribute('aria-pressed',q===b));gp.querySelector('.go').disabled=false});
+  btn('.go',()=>{if(!G.sel)return;G.step='wait';G.t=performance.now();pub({gf:{r:G.r,k:G.sel}});giftDraw()})}
+ if(s==='wait'){gp.innerHTML=`<h2>${GF[G.sel][0]}包好了！</h2><p class="st"></p>${boxSvg(k,GF[G.sel][2])}<button class="sub">先回房間</button>`;btn('.sub',giftQuit);
+  ani('.gi',[{transform:'translateY(-62px) scale(.9)'},{transform:'translateY(-62px) scale(.9)',offset:.25},{transform:'translateY(0) scale(.62)',offset:.8},{transform:'translateY(0) scale(.62)',opacity:0}],{duration:1400});
+  ani('.gl',[{transform:'translateY(-90px) rotate(-14deg)',opacity:0},{transform:'translateY(-70px) rotate(-10deg)',opacity:1,offset:.4},{transform:'none',opacity:1}],{duration:700,delay:1250});beep(392,.15,1.1);beep(784,.3,1.9)}
+ if(s==='swap'){const ch=(q,x)=>`<g transform="translate(${x} 96) scale(.4)">${POSES[q].happy}</g>`,bx=q=>`<g class="b${q}"><g transform="scale(.62)">${bxB(q)}${bxL(q)}</g></g>`;
+  gp.innerHTML=`<h2>交換禮物！</h2><p class="st">送給你，也謝謝你</p><svg viewBox="0 0 400 350" style="width:100%;height:auto;display:block" aria-hidden="true">${ch('m',22)}${ch('w',218)}${bx('m')}${bx('w')}</svg>`;
+  const go=(q,a,b,h)=>ani(q,[{transform:`translate(${a}px,272px)`},{transform:`translate(${a}px,262px)`,offset:.12},{transform:`translate(${a}px,272px)`,offset:.24},{transform:`translate(200px,${h}px) rotate(${b>a?180:-180}deg)`,offset:.52},{transform:`translate(${b}px,272px) rotate(${b>a?360:-360}deg)`,offset:.82},{transform:`translate(${b}px,272px) rotate(${b>a?360:-360}deg)`}],{duration:4200});
+  go('.bm',102,298,70);go('.bw',298,102,190);[523,587,659,698,784,880,988,1047].forEach((f,i)=>beep(f,.2,1+i*.3,.08))}
+ if(s==='open'){gp.innerHTML=`<h2>${you()}送你的禮物到了</h2><p>點一下禮物盒，把它打開</p><button class="box" aria-label="打開禮物">${boxSvg(o)}</button><p class="st"></p>`;btn('.box',()=>{G.step='done';pub({gf:{...me.gf,o:1}});giftDraw()})}
+ if(s==='done'){const g=GF[G.recv];gp.innerHTML=`<h2>是${g[0]}！</h2>${boxSvg(o,g[2])}<p class="mean">${g[1]}</p><p class="st"></p><button class="go">收下，回到房間</button>`;btn('.go',()=>{got={k:G.recv,o};giftQuit();toast('2027 也要一直在一起');hearts(me.x,me.y-300,6);ctx(true)});
+  ani('.gl',[{transform:'none',opacity:1},{transform:'translate(60px,-90px) rotate(70deg)',opacity:0}],{duration:650});
+  ani('.gi',[{transform:'translateY(0) scale(.4)',opacity:0},{transform:'translateY(-20px) scale(.6)',opacity:1,offset:.35},{transform:'translateY(-22px) scale(1.02)',opacity:1}],{duration:1000,delay:200,easing:'cubic-bezier(.3,1.5,.5,1)'});
+  ani('.gb',[{transform:'none',opacity:1},{transform:'translateY(30px) scale(.8)',opacity:0}],{duration:700,delay:500});
+  for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cf';e.style.background=['#ffd96b','#ef7d66','#8fbaa0','#8fd3ff','#ff9db0'][i%5];gp.append(e);const a=Math.random()*6.283,d=70+Math.random()*130;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-50}px) rotate(${a*200}deg)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d+130}px) rotate(${a*400}deg)`,opacity:0}],{duration:1700+Math.random()*700,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}
+  [659,784,988,1319].forEach((f,i)=>beep(f,.35,.2+i*.1))}}
+function giftTick(t){const q=mate?.gf;
+ if(!G){if(q&&!q.f&&q.r!==doneR&&me.ch&&!start&&!showing&&!busy)giftBegin(q.r);return}
+ if(q&&!q.f&&q.r>G.r&&/intro|pick|wait/.test(G.step)){G.r=q.r;pub({gf:{...me.gf,r:q.r}})}
+ const same=q&&q.r===G.r,y=you(),e=gp.querySelector('.st');let m=null;
+ if(G.step==='pick')m=!mate?y+'暫時離開房間了':same&&q.k?y+'已經選好，正在等你':'十個禮物裡隨機抽出五個';
+ if(G.step==='wait'){m=!mate?y+'暫時離開房間了，等'+y+'回來…':!same?`等${y}看完煙火…`:q.k?'兩份禮物都準備好了！':y+'還在挑禮物…';if(same&&q.k&&t-G.t>2600){G.recv=q.k;G.step='swap';G.t=t;giftDraw();return}}
+ if(G.step==='swap'&&t-G.t>4400){G.step='open';giftDraw();return}
+ if(/open|done/.test(G.step))m=same&&q.o?`${y}已經打開你送的${GF[G.sel][0]}了`:`你送${y}的是${GF[G.sel][0]}`;
+ if(m!==null&&e&&e.textContent!==m)e.textContent=m}
+function giftView(){G={r:doneR,step:'view'};const g=GF[got.k];$('#gift').hidden=false;gp.innerHTML=`<h2>${g[0]}</h2><p>${you()}送你的 2027 新年禮物</p><div style="width:min(190px,28vh);margin:10px auto 18px">${gsvg(got.k)}</div><p class="mean">${g[1]}</p><button class="go">收好</button>`;btn('.go',giftEnd)}
 // 倒數疊在房間上，歸零才切進煙火
 function phase(){const b=$('#cd');if(!start){if(!b.hidden){b.hidden=true;cdN=''}return}
  const e=now()-start;if(e<-10500||e>DUR){start=0;b.hidden=true;return}
@@ -387,8 +459,8 @@ function hush(){if(src){const o=src;src=null;o.onended=null;try{o.stop()}catch(e
 function load(){if(buf||load.on||!window.MUSIC||!ac)return;load.on=1;ac.decodeAudioData(Uint8Array.from(atob(window.MUSIC),c=>c.charCodeAt(0)).buffer,b=>{buf=b;window.MUSIC=null},()=>{load.on=0})}
 addEventListener('pointerup',audio,true)
 $('#fw').onclick=()=>{audio();if(!me.ch||busy)return;if(start)return;pub({show:me.show+1});play(now()+10000)};
-$('#skip').onclick=()=>{if(now()>=T0-10500&&now()<T0+DUR)skipT0=true;close_()};
-function midnight(){const t=now();if(skipT0)return;if(t>=T0-10000&&t<T0+DUR&&start!==T0){if(showing)close_();hush();start=T0}}
+$('#skip').onclick=()=>{if(now()>=T0-10500&&now()<T0+DUR)skipT0=true;close_();giftStart()};
+function midnight(){const t=now();if(skipT0)return;if(t>=T0-10000&&t<T0+DUR&&start!==T0){if(showing)close_();hush();giftEnd();if(me.gf)pub({gf:null});round='T';start=T0}}
 function burst(x,y,co,s,kind){const n=kind==='h'?64:W<600?54:80,u=Math.min(W,H)/400;
  for(let i=0;i<n;i++){const a=i/n*6.283;let vx,vy;if(kind==='h'){vx=16*Math.sin(a)**3*7.5*u;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*7.5*u}else{const q=(i%3?1:.6)*(.9+Math.random()*.2)*120*s*u;vx=Math.cos(a)*q;vy=Math.sin(a)*q}P_.push({x,y,vx,vy,l:1.5+Math.random()*.7,a:0,co,z:kind?2.6:2})}boom(kind?.28:.14*s)}
 function digits(){const q=document.createElement('canvas'),fs=Math.min(W*.36,H*.26);q.width=W;q.height=Math.ceil(fs*1.3);const z=q.getContext('2d',{willReadFrequently:true});z.font=`900 ${fs}px "Noto Sans TC",sans-serif`;z.textAlign='center';z.textBaseline='middle';z.fillText('2027',W/2,q.height/2);
@@ -405,7 +477,7 @@ function fire(){const e=now()-start,tn=performance.now(),dt=Math.min(.05,(tn-ft)
  if(!lit){lit=1;capI=-1}
  caption(e);
  if(e>6000&&lit<2){lit=2;$('#bm').style.transform='rotate(3deg)';$('#bw').style.transform='rotate(-6deg) translateX(-14px)'}
- if(e>DUR){close_();if(me.ch){toast('2027，請多多指教');hearts(me.x,me.y-300,6)}return}
+ if(e>DUR){close_();giftStart();return}
  while(ei<EV.length&&EV[ei][0]<=e){const v=EV[ei++];if(e-v[0]>600)continue;v[1]==='2027'?digits():v[1]==='h'?burst(W/2,H*.27,'#ff7d95',1,'h'):burst(v[2]*W,v[3]*H,CO[v[4]],v[5])}
  g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.11)';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
  for(let i=ei;i<Math.min(EV.length,ei+4);i++){const v=EV[i],k=1-(v[0]-e)/800;if(v[1]==='b'&&k>0){g.globalAlpha=1;g.fillStyle='#ffe9c0';g.fillRect(v[2]*W-1.5,H*.75-(H*.75-v[3]*H)*(1-(1-k)**2),3,8)}}
