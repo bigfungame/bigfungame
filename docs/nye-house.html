@@ -63,6 +63,8 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 #pair{position:absolute;left:50%;bottom:0;width:min(88vw,56vh);transform:translateX(-50%);overflow:visible}
 .lean{transition:transform 3s ease-in-out;transform-box:view-box}
 #fw{position:absolute;right:10px;top:10px;z-index:1500;font-size:14px;background:#252a55;color:#ffd27a;border:2px solid #ffd27a}
+#sg{position:absolute;right:10px;top:62px;z-index:1500;font-size:14px;min-width:88px;background:#ef7d66;color:#3a1510;border:2px solid #fff6e6}
+#gp .list{max-height:calc(100dvh - 250px);min-height:180px;overflow-y:auto;margin:0 -6px 10px;padding:0 6px;overscroll-behavior:contain}
 #cd{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;align-content:start;justify-items:center;padding-top:calc(48px + 9vh);background:#171a4040;color:#fff6e6;font-weight:900;text-align:center}
 #cd p{margin:0;font-size:clamp(24px,7vw,40px);line-height:1.3;text-shadow:0 3px 0 #252a55}
 #cd b{font-size:min(54vw,27vh);line-height:1;color:#ffd27a;-webkit-text-stroke:.07em #252a55;paint-order:stroke fill;font-variant-numeric:tabular-nums}
@@ -88,7 +90,7 @@ button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:defau
 <svg width="0" height="0" style="position:absolute" id="defs" aria-hidden="true"></svg>
 <div id="app">
 <div id="top"><div id="st" role="status">連線中…</div><button id="snd" aria-pressed="true">音效 開</button></div>
-<div id="view"><div id="stage"></div><button id="fw">再看煙火</button><div id="toast" hidden></div>
+<div id="view"><div id="stage"></div><button id="fw">再看煙火</button><button id="sg">送禮物</button><div id="toast" hidden></div>
 <div class="pop" id="inv" hidden><h2></h2><div class="row"><button class="go" id="yes">好啊</button><button id="no">等一下</button></div></div>
 <div class="pop" id="menu" hidden><h2></h2><div class="grid"></div><button class="x" style="width:100%">關上</button></div>
 <div class="pop" id="cook" hidden><h2></h2><div class="row"><button class="go" id="stir">翻炒</button><button class="x">不煮了</button></div></div>
@@ -260,11 +262,11 @@ function clock(){const t=now();if(TEST&&!start&&!G)T0=Math.ceil(t/300000)*300000
 
 // ---------- 狀態與連線 ----------
 let did;try{did=sessionStorage.did||(sessionStorage.did=uid())}catch(e){did=uid()}
-const me={did,ch:null,ct:0,x:380,y:760,f:1,pose:'idle',seat:null,item:null,inv:null,ans:null,wave:0,msg:null,b:0,tb:null,bt:null,ck:null,fr:0,give:null,show:0,lean:0,gf:null,ck2:null,li:null};
+const me={did,ch:null,ct:0,x:380,y:760,f:1,pose:'idle',seat:null,item:null,inv:null,ans:null,wave:0,msg:null,b:0,tb:null,bt:null,ck:null,fr:0,give:null,show:0,lean:0,gf:null,ck2:null,li:null,gs:null,gr:null};
 let room_=null,offline=false,conn=false,peer='',mate=null,recent={},seen=null,lastPub={};
 function pub(q){Object.assign(me,q);if(!room_||!me.ch)return;const d={};let n=0;for(const k in me)if(JSON.stringify(me[k])!==lastPub[k]){d[k]=me[k];lastPub[k]=JSON.stringify(me[k]);n++}if(n)room_.presence(d).catch(()=>{lastPub={}})}
 const clean=s=>({ch:s.ch,x:clamp(num(s.x,380),40,720),y:clamp(num(s.y,760),640,1140),f:s.f===-1?-1:1,pose:POSES.m[s.pose]&&s.pose!=='back'?s.pose:'idle',seat:typeof s.seat==='string'?s.seat:null,item:Object.hasOwn(IT,s.item)?s.item:null,
- inv:s.inv&&Object.hasOwn(DUO,s.inv.k)?s.inv:null,ans:s.ans||null,wave:num(s.wave,0),msg:s.msg&&typeof s.msg.s==='string'?{id:s.msg.id,s:s.msg.s.slice(0,40)}:null,b:num(s.b,0),tb:s.tb&&Object.hasOwn(IT,s.tb.k)?s.tb:null,bt:s.bt||null,ck:s.ck||null,fr:s.fr?1:0,give:s.give&&Object.hasOwn(IT,s.give.k)?s.give:null,gf:s.gf&&typeof s.gf.r==='string'?{r:s.gf.r,k:Object.hasOwn(GF,s.gf.k)?s.gf.k:null,o:!!s.gf.o,f:!!s.gf.f}:null,li:s.li&&Number.isFinite(s.li.t)?{v:s.li.v?1:0,t:Math.min(s.li.t,now()+60000)}:null,ck2:s.ck2&&Number.isFinite(s.ck2.t)?{t:s.ck2.t,s:!!s.ck2.s}:null,show:num(s.show,0),lean:clamp(num(s.lean,0),-15,15)});
+ inv:s.inv&&Object.hasOwn(DUO,s.inv.k)?s.inv:null,ans:s.ans||null,wave:num(s.wave,0),msg:s.msg&&typeof s.msg.s==='string'?{id:s.msg.id,s:s.msg.s.slice(0,40)}:null,b:num(s.b,0),tb:s.tb&&Object.hasOwn(IT,s.tb.k)?s.tb:null,bt:s.bt||null,ck:s.ck||null,fr:s.fr?1:0,give:s.give&&Object.hasOwn(IT,s.give.k)?s.give:null,gf:s.gf&&typeof s.gf.r==='string'?{r:s.gf.r,k:Object.hasOwn(GF,s.gf.k)?s.gf.k:null,o:!!s.gf.o,f:!!s.gf.f}:null,gs:s.gs&&typeof s.gs.id==='string'&&Object.hasOwn(GF,s.gs.k)?{id:s.gs.id,k:s.gs.k}:null,gr:s.gr&&typeof s.gr.id==='string'?{id:s.gr.id,s:s.gr.s}:null,li:s.li&&Number.isFinite(s.li.t)?{v:s.li.v?1:0,t:Math.min(s.li.t,now()+60000)}:null,ck2:s.ck2&&Number.isFinite(s.ck2.t)?{t:s.ck2.t,s:!!s.ck2.s}:null,show:num(s.show,0),lean:clamp(num(s.lean,0),-15,15)});
 function peersChanged(list){
  const act=list.filter(q=>!q.sameTab&&q.kind==='viewer'&&(q.presence.ch==='m'||q.presence.ch==='w')&&q.presence.did!==did);
  const mine=list.find(q=>q.sameTab);if(mine)peer=mine.peer;
@@ -281,6 +283,7 @@ const ghost={};
 const taken=k=>{const q=recent[k];return q&&q.did!==did&&(q.on||Date.now()-q.t<30000)};
 setInterval(()=>{if(me.ch)pub({ck2:{t:Math.round(now()),s:synced}})},4000);
 function react(s){
+ if(s.gr)sentReply(s.gr);
  if(s.ck2&&s.ck2.t!==seen.ck){seen.ck=s.ck2.t;if(!synced&&!start&&!showing&&!G&&(s.ck2.s||me.ch==='w'))off=s.ck2.t+120-Date.now()}
  if(s.inv&&s.inv.id!==seen.inv){seen.inv=s.inv.id;pend=s.inv;$('#inv h2').textContent=`${NAME[s.ch]}想跟你${DUO[s.inv.k][0]}`;hidePops();$('#inv').hidden=false;beep(660,.12);beep(880,.15,.12)}
  if(!s.inv&&pend){pend=null;$('#inv').hidden=true}
@@ -374,7 +377,7 @@ function ctx(f){if(!me.ch)return;const a=[];const bd=me.seat?.[0]==='b';if(me.it
  if(me.inv)a.push(['取消邀請',()=>pub({inv:null})]);if(bd)a.push([lit_()?'關燈':'開燈',lamp]);if(me.seat)a.push([bd?'起床':'站起來',()=>{if(!busy)stand()}]);
  const k=a.map(q=>q[0]).join()+!!busy;if(k===ck_&&!f)return;ck_=k;const e=$('#ctx');e.textContent='';if(busy||!a.length){const q=document.createElement('p');q.textContent=busy?'…':'點地板走路，點家具互動';e.append(q);return}
  for(const[n,fn]of a){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!busy)fn()};e.append(b)}}
-$('#view').addEventListener('click',e=>{if(!me.ch||busy||e.target.closest('.pop,#fw'))return;const h=e.target.closest('.hit');if(h)return useF[h.dataset.f]();
+$('#view').addEventListener('click',e=>{if(!me.ch||busy||e.target.closest('.pop,#fw,#sg'))return;const h=e.target.closest('.hit');if(h)return useF[h.dataset.f]();
  const q=$('#stage').getBoundingClientRect(),z=q.width/760,x=(e.clientX-q.left)/z,y=(e.clientY-q.top)/z;if(y>600)go(x,y)});
 $$('.pop .x').forEach(b=>b.onclick=hidePops);
 
@@ -460,6 +463,7 @@ function giftDraw(){const s=G.step,k=me.ch,o=G.from;$('#gift').scrollTop=0;
   [659,784,988,1319].forEach((f,i)=>beep(f,.35,.2+i*.1))}}
 function giftTick(t){if(me.seat&&me.ch==='w'&&mate?.seat===me.seat&&!busy){const k=me.seat[0]+(1-me.seat[1]);pub({seat:k,x:SEAT[k][0],y:SEAT[k][1]})}
  const q=mate?.gf;
+ if(!G&&mate?.gs&&mate.gs.id!==ansd&&me.ch&&!start&&!showing&&!busy)return offer(mate.gs);
  if(!G&&pendG&&mate&&!start&&!showing&&!busy)return giftBegin(round);
  if(!G){if(q&&!q.f&&q.r!==doneR&&me.ch&&!start&&!showing&&!busy)giftBegin(q.r);return}
  if(q&&!q.f&&q.r>G.r&&/intro|pick|wait/.test(G.step)){G.r=q.r;pub({gf:{...me.gf,r:q.r}})}
@@ -469,6 +473,22 @@ function giftTick(t){if(me.seat&&me.ch==='w'&&mate?.seat===me.seat&&!busy){const
  if(G.step==='swap'&&t-G.t>4400){G.step='open';giftDraw();return}
  if(/open|done/.test(G.step))m=same&&q.o?`${y}已經打開你送的${GF[G.sel][0]}了`:`你送${y}的是${GF[G.sel][0]}`;
  if(m!==null&&e&&e.textContent!==m)e.textContent=m}
+// ---------- 隨時送禮物：十個都能選，對方收下才打開 ----------
+let sent=null,ansd='';
+$('#sg').onclick=()=>{audio();if(!me.ch||busy||G||start||showing)return;if(!mate)return toast('等對方進房間，就能送禮物');sendPick()};
+function sendPick(){hidePops();G={step:'choose',sel:null};$('#gift').hidden=false;$('#gift').scrollTop=0;
+ gp.innerHTML=`<h2>選一個禮物送給${you()}</h2><p style="font-size:14px;margin-bottom:10px">往下滑，共有十個禮物</p><div class="list">${Object.keys(GF).map(g=>`<button class="op" data-g="${g}" aria-pressed="false">${gsvg(g)}<span><b>${GF[g][0]}</b>${GF[g][1]}</span></button>`).join('')}</div><button class="go" disabled>送給${you()}</button><button class="sub">先不送</button>`;
+ gp.querySelectorAll('.op').forEach(b=>b.onclick=()=>{G.sel=b.dataset.g;beep(660,.08);gp.querySelectorAll('.op').forEach(q=>q.setAttribute('aria-pressed',q===b));gp.querySelector('.go').disabled=false});
+ btn('.sub',giftEnd);btn('.go',()=>{const k=G.sel;if(!k)return;giftEnd();if(!mate)return toast('對方離開房間了，等一下再送');sent={id:uid(),k};pub({gs:sent});toast(`${GF[k][0]}包好送出了，等${you()}收下`);beep(784,.15);beep(1047,.25,.12);hearts(me.x,me.y-300,3)})}
+function offer(q){hidePops();G={step:'offer',id:q.id,recv:q.k,from:mate.ch};const o=G.from;$('#gift').hidden=false;[659,784,1047].forEach((f,i)=>beep(f,.2,i*.12));
+ gp.innerHTML=`<h2>${you()}送你一份禮物！</h2><p>要收下嗎？</p>${boxSvg(o)}<button class="go">收下禮物</button><button class="sub">先等一下</button>`;
+ btn('.sub',()=>{ansd=q.id;pub({gr:{id:q.id,s:'no'}});giftEnd()});
+ btn('.go',()=>{ansd=q.id;pub({gr:{id:q.id,s:'ok'}});G.step='ubox';gp.innerHTML=`<h2>禮物到手了！</h2><p>點一下禮物盒，把它打開</p><button class="box" aria-label="打開禮物">${boxSvg(o)}</button>`;
+  btn('.box',()=>{pub({gr:{id:q.id,s:'open'}});G.step='done';giftDraw();G.step='ureveal';got={k:q.k,o};
+   const e=gp.querySelector('.st');e.textContent=`${you()}送你的禮物`;btn('.go',()=>{giftEnd();hearts(me.x,me.y-300,6);ctx(true)});
+   const b=document.createElement('button');b.className='sub';b.textContent=`回送一個禮物給${you()}`;b.onclick=()=>{giftEnd();mate?sendPick():toast('對方離開房間了')};gp.append(b)})})}
+function sentReply(r){if(!sent||r.id!==sent.id||r.s===sent.s)return;sent.s=r.s;const y=you(),n=GF[sent.k][0];if(me.gs?.id===r.id)pub({gs:null});
+ if(r.s==='no')toast(y+'說先等一下，晚點再送');if(r.s==='ok')toast(y+'收下你的禮物了');if(r.s==='open'){toast(`${y}打開了你送的${n}`);if(mate)hearts(mate.x,mate.y-300,6);beep(988,.2);beep(1319,.3,.12)}}
 function giftView(){G={r:doneR,step:'view'};const g=GF[got.k];$('#gift').hidden=false;gp.innerHTML=`<h2>${g[0]}</h2><p>${you()}送你的 2027 新年禮物</p><div style="width:min(190px,28vh);margin:10px auto 18px">${gsvg(got.k)}</div><p class="mean">${g[1]}</p><button class="go">收好</button>`;btn('.go',giftEnd)}
 // 倒數疊在房間上，歸零才切進煙火
 function phase(){const b=$('#cd');if(!start){if(!b.hidden){b.hidden=true;cdN=''}return}
